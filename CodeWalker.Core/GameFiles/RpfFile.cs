@@ -1945,7 +1945,7 @@ namespace CodeWalker.GameFiles
                 {
                     var child = stack.Pop();
                     if (child == null) continue;
-                    if (child.Encryption != RpfEncryption.OPEN)
+                    if (child.Encryption != RpfEncryption.NG)
                     {
                         files.Add(child);
                     }
@@ -1963,7 +1963,7 @@ namespace CodeWalker.GameFiles
             var f = file;
             while (f != null)
             {
-                if (f.Encryption != RpfEncryption.OPEN)
+                if (f.Encryption != RpfEncryption.NG)
                 {
                     if ((confirm != null) && !confirm(f))
                     {
@@ -1982,7 +1982,7 @@ namespace CodeWalker.GameFiles
             files.Reverse();
             foreach (var cfile in files)
             {
-                SetEncryptionType(cfile, RpfEncryption.OPEN);
+                SetEncryptionType(cfile, RpfEncryption.NG); //NG
             }
 
             return true;

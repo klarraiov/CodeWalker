@@ -176,6 +176,8 @@ namespace CodeWalker.GameFiles
 
             //GenerateMagicData(path);
             UseMagicData(path, gen9, key);
+            PC_NG_ENCRYPT_TABLES = CryptoIO.ReadNgTables(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_tables.dat");
+            PC_NG_ENCRYPT_LUTs = CryptoIO.ReadNgLuts(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_luts.dat");
         }
 
         public static void SaveToPath(string path = ".\\Keys")
