@@ -163,9 +163,7 @@ namespace CodeWalker.GameFiles
             updateStatus?.Invoke("Complete.");
         }
 
-
-
-        public static void LoadFromPath(string path = ".\\Keys", bool gen9 = false, string key = null)
+        public static void LoadFromPath(string path = ".\\Keys", bool gen9 = false, string key = null, bool forEncryption = false)
         {
             //PC_AES_KEY = File.ReadAllBytes(path + "\\gtav_aes_key.dat");
             //PC_NG_KEYS = CryptoIO.ReadNgKeys(path + "\\gtav_ng_key.dat");
@@ -176,8 +174,12 @@ namespace CodeWalker.GameFiles
 
             //GenerateMagicData(path);
             UseMagicData(path, gen9, key);
-            PC_NG_ENCRYPT_TABLES = CryptoIO.ReadNgTables(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_tables.dat");
-            PC_NG_ENCRYPT_LUTs = CryptoIO.ReadNgLuts(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_luts.dat");
+
+            if (forEncryption)
+            {
+                PC_NG_ENCRYPT_TABLES = CryptoIO.ReadNgTables(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_tables.dat");
+                PC_NG_ENCRYPT_LUTs = CryptoIO.ReadNgLuts(AppContext.BaseDirectory + "\\Resources\\gtav_ng_encrypt_luts.dat");
+            }
         }
 
         public static void SaveToPath(string path = ".\\Keys")

@@ -34,6 +34,7 @@ namespace CodeWalker.GameFiles
         public uint EntryCount { get; set; }
         public uint NamesLength { get; set; }
         public RpfEncryption Encryption { get; set; }
+        public byte[] raw_header { get; set; }
 
         //object linkage
         public List<RpfEntry> AllEntries { get; set; }
@@ -131,7 +132,7 @@ namespace CodeWalker.GameFiles
 
 
 
-        private void ReadHeader(BinaryReader br)
+        private void ReadHeader(BinaryReader br, bool saveheader)
         {
             CurrentFileReader = br;
 
@@ -149,6 +150,13 @@ namespace CodeWalker.GameFiles
 
             byte[] entriesdata = br.ReadBytes((int)EntryCount * 16); //4x uints each
             byte[] namesdata = br.ReadBytes((int)NamesLength);
+            raw_header = new byte[16 + EntryCount * 16 + NamesLength];
+            BitConverter.GetBytes(Version).CopyTo(raw_header, 0);
+            BitConverter.GetBytes(EntryCount).CopyTo(raw_header, 4);
+            BitConverter.GetBytes(NamesLength).CopyTo(raw_header, 8);
+            BitConverter.GetBytes((uint)Encryption).CopyTo(raw_header, 12);
+            entriesdata.CopyTo(raw_header, 16);
+            namesdata.CopyTo(raw_header, 16 + EntryCount * 16);
 
             switch (Encryption)
             {
@@ -277,13 +285,13 @@ namespace CodeWalker.GameFiles
 
 
 
-        public void ScanStructure(Action<string> updateStatus, Action<string> errorLog)
+        public void ScanStructure(Action<string> updateStatus, Action<string> errorLog, bool saveheader =false)
         {
             using (BinaryReader br = new BinaryReader(File.OpenRead(FilePath)))
             {
                 try
                 {
-                    ScanStructure(br, updateStatus, errorLog);
+                    ScanStructure(br, updateStatus, errorLog, saveheader);
                 }
                 catch (Exception ex)
                 {
@@ -293,9 +301,9 @@ namespace CodeWalker.GameFiles
                 }
             }
         }
-        private void ScanStructure(BinaryReader br, Action<string> updateStatus, Action<string> errorLog)
+        private void ScanStructure(BinaryReader br, Action<string> updateStatus, Action<string> errorLog, bool saveheader)
         {
-            ReadHeader(br);
+            ReadHeader(br, saveheader);
 
             GrandTotalRpfCount = 1; //count this file..
             GrandTotalFileCount = 1; //start with this one.
@@ -326,7 +334,7 @@ namespace CodeWalker.GameFiles
                             subfile.Parent = this;
                             subfile.ParentFileEntry = binentry;
 
-                            subfile.ScanStructure(br, updateStatus, errorLog);
+                            subfile.ScanStructure(br, updateStatus, errorLog, saveheader);
 
                             GrandTotalRpfCount += subfile.GrandTotalRpfCount;
                             GrandTotalFileCount += subfile.GrandTotalFileCount;
@@ -385,7 +393,7 @@ namespace CodeWalker.GameFiles
         {
             updateStatus?.Invoke("Searching " + Name + "...");
 
-            ReadHeader(br);
+            ReadHeader(br, false);
 
             //List<DataBlock> blocks = new List<DataBlock>();
             foreach (RpfEntry entry in AllEntries)
@@ -1771,7 +1779,7 @@ namespace CodeWalker.GameFiles
                     using (var br = new BinaryReader(fstream))
                     {
                         fstream.Position = file.StartPos;
-                        file.ScanStructure(br, null, null);
+                        file.ScanStructure(br, null, null, false);
                     }
                 }
             }
